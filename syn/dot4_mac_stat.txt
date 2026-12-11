@@ -1,0 +1,29 @@
+
+10. Printing statistics.
+
+=== dot4_mac ===
+
+   Number of wires:               7771
+   Number of wire bits:          12379
+   Number of public wires:         424
+   Number of public wire bits:    4798
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:              10072
+     $_ANDNOT_                    1352
+     $_AND_                        144
+     $_DFFE_PP_                   1704
+     $_DFF_P_                        4
+     $_MUX_                       2431
+     $_NAND_                        65
+     $_NOR_                        350
+     $_NOT_                       1209
+     $_ORNOT_                      294
+     $_OR_                         714
+     $_SDFFE_PN0P_                 394
+     $_SDFFE_PP0P_                   4
+     $_SDFF_PN0_                    16
+     $_XNOR_                       318
+     $_XOR_                       1073
+

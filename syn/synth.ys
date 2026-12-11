@@ -1,0 +1,36 @@
+# synth.ys - generic synthesis and structural checks for dot4_mac
+#
+# Usage (Linux / WSL):  yosys -s syn/synth.ys
+# Outputs: syn/dot4_mac_generic.v  gate-level netlist
+#          syn/dot4_mac_stat.txt   cell statistics
+#
+# Assertions (fail the run if violated):
+#   * the RTL has exactly one $mul before and after generic coarse mapping
+#     (no address arithmetic or steering logic turned into a second multiplier)
+#   * after ALUMACC the whole design has exactly one $macc cell, i.e. the one
+#     multiplier and its adder were fused into one multiply-accumulate unit
+#   * no latches anywhere in the hierarchy
+#   * no undriven / multiply-driven nets (yosys `check`)
+#
+# The flow is technology independent: yosys maps to generic gates.  For an
+# ASIC/FPGA target replace `synth -top dot4_mac -flatten` with the vendor flow
+# and keep the assertions.
+
+read_verilog rtl/dot4_mac.v
+read_verilog rtl/d4_chan.v
+hierarchy -check -top dot4_mac
+proc
+opt
+select -assert-count 1 t:$mul
+select -assert-none  t:$dlatch
+synth -top dot4_mac -flatten -run begin:coarse
+select -assert-count 1 t:$mul
+select -assert-none  t:$dlatch
+synth -top dot4_mac -flatten -run coarse:fine
+select -assert-count 1 t:$macc
+synth -top dot4_mac -flatten -run fine:check
+check
+select -assert-none t:$dlatch
+select -assert-none t:$latch
+tee -o syn/dot4_mac_stat.txt stat
+write_verilog -noattr syn/dot4_mac_generic.v
